@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status %}
+{% block title %}Order #{{ order.id }} · Pinecrest{% endblock %}
+{% block content %}
+<h1>Order #{{ order.id }} {{ status(order.status) }}</h1>
+<div class="two-col">
+  <section class="panel">
+    <h2>Items</h2>
+    <table class="table">
+      <thead><tr><th>Product</th><th>Qty</th><th class="right">Price</th></tr></thead>
+      <tbody>
+      {% for i in items %}<tr><td>{{ i.name }}</td><td>{{ i.quantity }}</td><td class="right">{{ (i.unit_price_cents * i.quantity)|money }}</td></tr>{% endfor %}
+      </tbody>
+      <tfoot><tr><td colspan="2"><strong>Total</strong></td><td class="right"><strong>{{ order.total_cents|money }}</strong></td></tr></tfoot>
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Details</h2>
+    <dl class="dl">
+      <dt>Placed</dt><dd>{{ order.created_at }}</dd>
+      <dt>Customer</dt><dd>{{ order.customer }} ({{ order.customer_email }})</dd>
+      <dt>Ship to</dt><dd>{{ order.shipping_address }}</dd>
+      <dt>Paid with</dt><dd>Card ending {{ order.card_last4 }}</dd>
+      <dt>Payment ref</dt><dd><code>{{ order.payment_ref }}</code></dd>
+    </dl>
+    {% if order.status == 'paid' and user.id == order.user_id %}
+    <form method="post" action="{{ url_for('cancel_order', order_id=order.id) }}">
+      <button class="btn btn-danger">Cancel order</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+<p><a href="{{ url_for('orders') }}">← Back to orders</a></p>
+{% endblock %}

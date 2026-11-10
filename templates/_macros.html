@@ -1,0 +1,11 @@
+{% macro thumb(p, size='') %}
+  {% if p.image_url %}
+    <img class="thumb {{ size }}" src="{{ p.image_url }}" alt="{{ p.name }}">
+  {% else %}
+    <div class="thumb placeholder cat-{{ p.category|lower }} {{ size }}"><span>{{ p.name[:1] }}</span></div>
+  {% endif %}
+{% endmacro %}
+
+{% macro stars(n) %}<span class="stars">{% for i in range(5) %}{{ '★' if i < n else '☆' }}{% endfor %}</span>{% endmacro %}
+
+{% macro status(s) %}<span class="status status-{{ s }}">{{ s|capitalize }}</span>{% endmacro %}

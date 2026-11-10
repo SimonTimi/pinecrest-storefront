@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Checkout · Pinecrest{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<form method="post" class="checkout">
+  <div>
+    <section class="panel">
+      <h2>1. Shipping address</h2>
+      {% for a in addresses %}
+        <label class="radio"><input type="radio" name="address_id" value="{{ a.id }}" {% if loop.first %}checked{% endif %}>
+          <span><strong>{{ a.label }}</strong> — {{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}, {{ a.city }} {{ a.postcode }}</span></label>
+      {% else %}
+        <p class="muted">You have no saved addresses.</p>
+      {% endfor %}
+      <a href="{{ url_for('address_new', next=url_for('checkout')) }}">+ Add a new address</a>
+    </section>
+
+    <section class="panel">
+      <h2>2. Payment</h2>
+      {% for c in cards %}
+        <label class="radio"><input type="radio" name="card_id" value="{{ c.id }}" {% if loop.first %}checked{% endif %}>
+          <span>{{ c.brand }} ending {{ c.number[-4:] }} · exp {{ '%02d'|format(c.exp_month) }}/{{ c.exp_year }}</span></label>
+      {% endfor %}
+      <label class="radio"><input type="radio" name="card_id" value="new" {% if not cards %}checked{% endif %}> <span>Use a new card</span></label>
+      <div class="card-fields">
+        <label>Name on card<input name="cardholder" value="{{ user.name }}"></label>
+        <label>Card number<input name="card_number" inputmode="numeric" placeholder="4242 4242 4242 4242" autocomplete="cc-number"></label>
+        <div class="row3">
+          <label>Exp. month<input name="exp_month" placeholder="MM"></label>
+          <label>Exp. year<input name="exp_year" placeholder="YYYY"></label>
+          <label>CVV<input name="cvv" placeholder="123"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="save_card" value="1"> Save this card for next time</label>
+      </div>
+      <p class="hint">SandboxPay test mode: use 4242 4242 4242 4242 (approve) or 4000 0000 0000 0002 (decline) with any future expiry.</p>
+    </section>
+  </div>
+
+  <aside class="panel summary">
+    <h2>Order summary</h2>
+    {% for l in lines %}
+      <div class="sum-line"><span>{{ l.quantity }} × {{ l.name }}</span><span>{{ l.line_cents|money }}</span></div>
+    {% endfor %}
+    <div class="sum-line"><span>Shipping</span><span>Free</span></div>
+    <div class="sum-line total"><span>Total</span><span>{{ total|money }}</span></div>
+    <button class="btn btn-block">Pay {{ total|money }}</button>
+  </aside>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status %}
+{% block title %}Your orders · Pinecrest{% endblock %}
+{% block content %}
+<h1>Your orders</h1>
+{% if not orders %}<p class="empty">You haven't placed any orders yet.</p>{% else %}
+<table class="table">
+  <thead><tr><th>Order</th><th>Date</th><th>Status</th><th class="right">Total</th><th></th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr><td>#{{ o.id }}</td><td>{{ o.created_at[:10] }}</td><td>{{ status(o.status) }}</td>
+        <td class="right">{{ o.total_cents|money }}</td><td><a href="{{ url_for('order_detail', order_id=o.id) }}">View</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

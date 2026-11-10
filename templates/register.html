@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Register · Pinecrest{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1>Create an account</h1>
+  <form method="post" class="panel">
+    <label>Full name<input name="name" value="{{ request.form.get('name', '') }}" required></label>
+    <label>Email<input type="email" name="email" value="{{ request.form.get('email', '') }}" required></label>
+    <label>Password<input type="password" name="password" required></label>
+    <button class="btn btn-block">Register</button>
+  </form>
+  <p class="muted">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

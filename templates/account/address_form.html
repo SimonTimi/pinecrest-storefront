@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Edit address' if a else 'New address' }}</h1>
+<form method="post" class="panel narrow">
+  <label>Label (e.g. Home, Work)<input name="label" value="{{ a.label if a else '' }}" required></label>
+  <label>Address line 1<input name="line1" value="{{ a.line1 if a else '' }}" required></label>
+  <label>Address line 2<input name="line2" value="{{ a.line2 if a else '' }}"></label>
+  <label>City / town<input name="city" value="{{ a.city if a else '' }}" required></label>
+  <label>County<input name="county" value="{{ a.county if a else '' }}"></label>
+  <label>Eircode / postcode<input name="postcode" value="{{ a.postcode if a else '' }}"></label>
+  <label>Country<input name="country" value="{{ a.country if a else 'Ireland' }}"></label>
+  <button class="btn">Save address</button>
+  <a href="{{ url_for('account') }}">Cancel</a>
+</form>
+{% endblock %}

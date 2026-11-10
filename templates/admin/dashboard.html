@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status %}
+{% block title %}Back office · Pinecrest{% endblock %}
+{% block content %}
+<h1>Back office</h1>
+{% include "admin/_nav.html" %}
+<div class="stats">
+  <div class="stat"><span>Orders</span><strong>{{ stats.orders }}</strong></div>
+  <div class="stat"><span>Revenue</span><strong>{{ stats.revenue|money }}</strong></div>
+  <div class="stat"><span>Customers</span><strong>{{ stats.customers }}</strong></div>
+  <div class="stat"><span>Low stock</span><strong>{{ stats.low_stock }}</strong></div>
+</div>
+<section class="panel">
+  <h2>Recent orders</h2>
+  <table class="table">
+    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th class="right">Total</th></tr></thead>
+    <tbody>{% for o in recent %}
+      <tr><td><a href="{{ url_for('order_detail', order_id=o.id) }}">#{{ o.id }}</a></td><td>{{ o.customer }}</td><td>{{ o.created_at[:10] }}</td><td>{{ status(o.status) }}</td><td class="right">{{ o.total_cents|money }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</section>
+{% endblock %}

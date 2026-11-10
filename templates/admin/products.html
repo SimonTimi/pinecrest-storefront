@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Products · Back office{% endblock %}
+{% block content %}
+<div class="list-head"><h1>Products</h1><a class="btn" href="{{ url_for('admin_product_new') }}">New product</a></div>
+{% include "admin/_nav.html" %}
+<table class="table">
+  <thead><tr><th>ID</th><th>Name</th><th>Category</th><th class="right">Price</th><th class="right">Stock</th><th>Active</th><th></th></tr></thead>
+  <tbody>{% for p in products %}
+    <tr>
+      <td>{{ p.id }}</td><td><a href="{{ url_for('product', product_id=p.id) }}">{{ p.name }}</a></td><td>{{ p.category }}</td>
+      <td class="right">{{ p.price_cents|money }}</td><td class="right {% if p.stock < 5 %}low{% endif %}">{{ p.stock }}</td>
+      <td>{{ 'Yes' if p.active else 'No' }}</td>
+      <td class="item-actions"><a href="{{ url_for('admin_product_edit', product_id=p.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('admin_product_delete', product_id=p.id) }}" class="inline" onsubmit="return confirm('Delete this product?')"><button class="link">Delete</button></form></td>
+    </tr>
+  {% endfor %}</tbody>
+</table>
+{% endblock %}

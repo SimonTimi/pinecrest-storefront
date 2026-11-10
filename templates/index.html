@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import thumb %}
+{% block content %}
+<div class="list-head">
+  <h1>{{ heading }}{% if category %} <span class="muted">in {{ category }}</span>{% endif %}</h1>
+  <form method="get" class="sort">
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+    <label>Sort by
+      <select name="sort" onchange="this.form.submit()">
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name</option>
+        <option value="price_cents" {% if sort == 'price_cents' %}selected{% endif %}>Price: low to high</option>
+        <option value="price_cents DESC" {% if sort == 'price_cents DESC' %}selected{% endif %}>Price: high to low</option>
+        <option value="created_at DESC" {% if sort == 'created_at DESC' %}selected{% endif %}>Newest</option>
+      </select>
+    </label>
+  </form>
+</div>
+
+{% if not products %}<p class="empty">No products matched your search.</p>{% endif %}
+<div class="grid">
+  {% for p in products %}
+  <article class="card product-card">
+    <a href="{{ url_for('product', product_id=p.id) }}">{{ thumb(p) }}</a>
+    <div class="card-body">
+      <span class="tag">{{ p.category }}</span>
+      <h3><a href="{{ url_for('product', product_id=p.id) }}">{{ p.name }}</a></h3>
+      <div class="price-row">
+        <strong>{{ p.price_cents|money }}</strong>
+        {% if p.stock < 5 %}<span class="low">Only {{ p.stock }} left</span>{% endif %}
+      </div>
+      <form method="post" action="{{ url_for('cart_add') }}">
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+        <button class="btn btn-small">Add to cart</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import thumb %}
+{% block title %}Cart · Pinecrest{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if not lines %}
+  <p class="empty">Your cart is empty. <a href="{{ url_for('index') }}">Continue shopping</a></p>
+{% else %}
+<table class="table">
+  <thead><tr><th></th><th>Product</th><th>Price</th><th>Quantity</th><th class="right">Subtotal</th><th></th></tr></thead>
+  <tbody>
+  {% for l in lines %}
+    <tr>
+      <td>{{ thumb(l, 'mini') }}</td>
+      <td><a href="{{ url_for('product', product_id=l.product_id) }}">{{ l.name }}</a></td>
+      <td>{{ l.price_cents|money }}</td>
+      <td>
+        <form method="post" action="{{ url_for('cart_update', item_id=l.id) }}" class="inline-form">
+          <input type="number" name="quantity" value="{{ l.quantity }}" class="qty">
+          <button class="btn btn-small btn-ghost">Update</button>
+        </form>
+      </td>
+      <td class="right">{{ l.line_cents|money }}</td>
+      <td><form method="post" action="{{ url_for('cart_remove', item_id=l.id) }}"><button class="link">Remove</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><td colspan="4" class="right"><strong>Total</strong></td><td class="right"><strong>{{ total|money }}</strong></td><td></td></tr></tfoot>
+</table>
+<div class="actions"><a class="btn btn-ghost" href="{{ url_for('index') }}">Keep shopping</a> <a class="btn" href="{{ url_for('checkout') }}">Checkout</a></div>
+{% endif %}
+{% endblock %}
