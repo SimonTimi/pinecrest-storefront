@@ -129,3 +129,16 @@ label.check, label.radio { display: flex; gap: 8px; align-items: flex-start; }
   .stats { grid-template-columns: repeat(2, 1fr); }
 }
 .product-card > a { text-decoration: none; }
+
+/* v1 additions */
+.nav form.inline { display: inline; }
+.nav-link { background: none; border: 0; color: #fff; font: inherit; font-size: .95rem; cursor: pointer; padding: 0; }
+.description, .review-body { white-space: pre-line; overflow-wrap: anywhere; }
+.small { font-size: .85rem; }
+.qr { display: block; margin: 6px auto 12px; background: #fff; }
+.secret { word-break: break-all; }
+.steps { padding-left: 20px; margin: 0 0 8px; }
+.saved-cvv { max-width: 260px; margin-top: 6px; }
+.log-table td { font-size: .82rem; vertical-align: top; }
+.log-table code { font-size: .78rem; word-break: break-word; }
+.log-table tr.warn td { background: #fdf3ef; }

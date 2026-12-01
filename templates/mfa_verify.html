@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Two-step verification · Pinecrest{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1>Two-step verification</h1>
+  <form method="post" class="panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Enter the 6-digit code from your authenticator app
+      <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label>
+    <button class="btn btn-block">Verify</button>
+  </form>
+  <p class="muted"><a href="{{ url_for('login') }}">Back to log in</a></p>
+</div>
+{% endblock %}

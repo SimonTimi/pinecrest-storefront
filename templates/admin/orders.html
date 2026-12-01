@@ -5,7 +5,7 @@
 <h1>Orders</h1>
 {% include "admin/_nav.html" %}
 <form method="get" class="filters">
-  <label>Status <select name="status" onchange="this.form.submit()"><option value="">All</option>
+  <label>Status <select name="status" data-autosubmit><option value="">All</option>
     {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select></label>
 </form>
 <table class="table">
@@ -14,7 +14,7 @@
     <tr>
       <td><a href="{{ url_for('order_detail', order_id=o.id) }}">#{{ o.id }}</a></td><td>{{ o.customer }}</td><td>{{ o.created_at[:10] }}</td>
       <td class="right">{{ o.total_cents|money }}</td><td>{{ badge(o.status) }}</td>
-      <td><form method="post" action="{{ url_for('admin_order_status', order_id=o.id) }}" class="inline-form">
+      <td><form method="post" action="{{ url_for('admin_order_status', order_id=o.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <select name="status">{% for s in statuses %}<option value="{{ s }}" {% if s == o.status %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select>
         <button class="btn btn-small btn-ghost">Set</button></form></td>
     </tr>
