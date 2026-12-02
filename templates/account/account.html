@@ -1,6 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Your account · Pinecrest<script src="{{ url_for('static', filename='account.js') }}" defer></script>
-{% endblock %}
+{% block title %}Your account · Pinecrest{% endblock %}
 {% block content %}
 <h1>Your account</h1>
 <p class="muted" id="member-since" data-user-id="{{ user.id }}"></p>

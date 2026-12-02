@@ -535,3 +535,13 @@ def test_product_photos_served(client):
     assert html.count('src="/static/products/') == 14
     r = client.get("/static/products/oak-chopping-board.jpg")
     assert r.status_code == 200 and r.mimetype == "image/jpeg"
+
+
+def test_page_titles_are_plain_text():
+    """Every <title> holds only text (regression for the account page's title)."""
+    for folder, _, files in os.walk(os.path.join(ROOT, "templates")):
+        for name in files:
+            text = open(os.path.join(folder, name), encoding="utf-8").read()
+            m = re.search(r"{% block title %}(.*?){% endblock %}", text, re.S)
+            if m:
+                assert "<" not in m.group(1), name
