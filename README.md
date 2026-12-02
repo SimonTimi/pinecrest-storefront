@@ -88,8 +88,15 @@ payments.py     SandboxPay mock gateway (Luhn, expiry, CVV, test-card outcomes)
 schema.sql      SQLite schema (users, products, reviews, cart_items, addresses, cards, orders, order_items)
 seed.py         synthetic sample data
 templates/      Jinja2 views (shop, account/, admin/)
-static/         CSS
+static/         CSS, JavaScript and product photos (static/products/)
 ```
+
+## Product photos
+
+Product photos are in `static/products/` (resized to max 900 px JPEGs, metadata stripped). They are
+third-party images found online and used for a non-commercial coursework demo only; record each
+image's source page in the report. To add them to an existing database without resetting it, run
+`flask --app app load-product-images`.
 
 ## Third-party components
 

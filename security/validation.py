@@ -87,6 +87,19 @@ def money_to_cents(value, field, min_cents=1, max_cents=10_000_000):
     return cents
 
 
+LOCAL_IMAGE_RE = re.compile(r"^/static/products/[a-z0-9][a-z0-9-]{0,80}\.(jpg|jpeg|png|webp)$")
+
+
+def image_url(value, field, max_len=500):
+    """A product image: one of our own files under /static/products/, or an https:// URL."""
+    value = (value or "").strip()
+    if value.startswith("/"):
+        if not LOCAL_IMAGE_RE.match(value):
+            raise ValidationError(field, f"{field} must be /static/products/<name>.jpg or an https:// URL.")
+        return value
+    return https_url(value, field, max_len)
+
+
 def https_url(value, field, max_len=500):
     value = (value or "").strip()
     if not value:

@@ -139,6 +139,21 @@ def init_db_command():
     print("Database initialised with sample data.")
 
 
+@app.cli.command("load-product-images")
+def load_product_images_command():
+    """Point existing products at their photos in static/products/ (keeps all other data)."""
+    from seed import PRODUCT_IMAGES, image_path
+    conn = sqlite3.connect(app.config["DATABASE"])
+    updated = 0
+    for name in PRODUCT_IMAGES:
+        cur = conn.execute("UPDATE products SET image_url = ? WHERE name = ? AND (image_url IS NULL OR image_url = '')",
+                           (image_path(name), name))
+        updated += cur.rowcount
+    conn.commit()
+    conn.close()
+    print(f"Updated {updated} product(s) with photos.")
+
+
 @app.cli.command("verify-logs")
 def verify_logs_command():
     """Check the security log's hash chain for tampering."""
@@ -944,7 +959,7 @@ def product_form_values():
             v.money_to_cents(f.get("price"), "Price"),
             v.integer(f.get("stock", "0"), "Stock", 0, 100000),
             v.choice(f.get("category"), "Category", CATEGORIES),
-            v.https_url(f.get("image_url"), "Image URL"),
+            v.image_url(f.get("image_url"), "Image URL"),
             1 if f.get("active") else 0)
 
 

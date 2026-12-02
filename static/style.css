@@ -142,3 +142,8 @@ label.check, label.radio { display: flex; gap: 8px; align-items: flex-start; }
 .log-table td { font-size: .82rem; vertical-align: top; }
 .log-table code { font-size: .78rem; word-break: break-word; }
 .log-table tr.warn td { background: #fdf3ef; }
+
+/* product photos */
+img.thumb { background: #fff; object-fit: contain; height: 210px; }
+img.thumb.mini { height: 48px; }
+img.thumb.large { object-fit: contain; border: 1px solid var(--line); }

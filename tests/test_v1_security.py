@@ -518,3 +518,20 @@ def test_core_customer_journey(client, app_mod):
     assert r.status_code == 302 and "/orders/" in r.headers["Location"]
     assert client.get(r.headers["Location"]).status_code == 200
     assert post(client, "/orders/3/cancel", page="/orders/3").status_code == 302
+
+
+def test_product_image_paths_validated():
+    from security import validation as v
+    assert v.image_url("/static/products/oak-chopping-board.jpg", "Image URL")
+    assert v.image_url("https://cdn.example.com/a.jpg", "Image URL")
+    for bad in ("/static/products/../../app.py", "/static/products/x.svg", "javascript:alert(1)",
+                "http://example.com/a.jpg", "//evil.example/a.jpg", "/static/products/a b.jpg"):
+        with pytest.raises(v.ValidationError):
+            v.image_url(bad, "Image URL")
+
+
+def test_product_photos_served(client):
+    html = client.get("/").get_data(as_text=True)
+    assert html.count('src="/static/products/') == 14
+    r = client.get("/static/products/oak-chopping-board.jpg")
+    assert r.status_code == 200 and r.mimetype == "image/jpeg"

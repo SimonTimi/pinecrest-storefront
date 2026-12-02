@@ -5,6 +5,29 @@ v1: passwords meet the US-05 policy and are stored as Argon2id hashes; saved
 cards are AES-256-GCM encrypted and no CVV is stored (US-04).
 """
 
+# Product photos live in static/products/ (resized JPEGs); paths are site-relative.
+PRODUCT_IMAGES = {
+    "Trailhead 30L Daypack": "trailhead-30l-daypack.jpg",
+    "Summit Insulated Bottle": "summit-insulated-bottle.jpg",
+    "Ridgeline Camping Stove": "ridgeline-camping-stove.jpg",
+    "Cast Iron Skillet 26cm": "cast-iron-skillet.jpg",
+    "Oak Chopping Board": "oak-chopping-board.jpg",
+    "Pour-Over Coffee Set": "pour-over-coffee-set.jpg",
+    "Wool Throw Blanket": "wool-throw-blanket.jpg",
+    "Linen Cushion Cover": "linen-cushion-cover.jpg",
+    "Beeswax Candle Trio": "beeswax-candle-trio.jpg",
+    "Raised Garden Planter": "raised-garden-planter.jpg",
+    "Hori Hori Garden Knife": "hori-hori-garden-knife.jpg",
+    "Folding Pruning Saw": "folding-pruning-saw.jpg",
+    "Cordless Drill Kit": "cordless-drill-kit.jpg",
+    "Precision Screwdriver Set": "precision-screwdriver-set.jpg",
+}
+
+
+def image_path(name):
+    filename = PRODUCT_IMAGES.get(name)
+    return f"/static/products/{filename}" if filename else None
+
 
 def seed(conn, hash_password, card_cipher):
     def execute(sql, args=()):
@@ -41,8 +64,8 @@ def seed(conn, hash_password, card_cipher):
             ("Precision Screwdriver Set", "32-piece magnetic bit set for electronics repair.", 1899, 35, "Tools"),
         ]
         for name, desc, price, stock, cat in products:
-            execute("INSERT INTO products (name, description, price_cents, stock, category) VALUES (?, ?, ?, ?, ?)",
-                    (name, desc, price, stock, cat))
+            execute("""INSERT INTO products (name, description, price_cents, stock, category, image_url)
+                       VALUES (?, ?, ?, ?, ?, ?)""", (name, desc, price, stock, cat, image_path(name)))
 
         alice, bob, carol = ids["alice@example.test"], ids["bob@example.test"], ids["carol@example.test"]
 
