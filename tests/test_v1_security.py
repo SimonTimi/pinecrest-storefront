@@ -67,6 +67,26 @@ def test_errors_ac1_unhandled_error_is_generic_with_reference(client, app_mod, m
     assert ref in detail and "secret detail" in detail and "Traceback" in detail
 
 
+def test_errors_security_log_failure_is_recorded(client, app_mod, monkeypatch):
+    """v2 (SAST B110): if the security log can't be written, the failure lands in app-errors.log."""
+    real = app_mod.security_event
+    def failing(event, *a, **k):
+        if event == "error":
+            raise OSError("security log unavailable")
+        return real(event, *a, **k)
+    monkeypatch.setattr(app_mod, "security_event", failing)
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+    monkeypatch.setitem(app_mod.app.view_functions, "index", boom)
+    r = client.get("/")
+    assert r.status_code == 500
+    ref = r.headers["X-Request-ID"]
+    assert ref in r.get_data(as_text=True)
+    with open(os.path.join(os.path.dirname(app_mod.CONFIG["SECURITY_LOG"]), "app-errors.log")) as f:
+        detail = f.read()
+    assert f"ref={ref} security log write failed" in detail and "security log unavailable" in detail
+
+
 def test_errors_ac2_auth_check_failure_denies_access(client, app_mod, monkeypatch):
     login(client, "alice@example.test")
     def broken():
