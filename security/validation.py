@@ -90,14 +90,17 @@ def money_to_cents(value, field, min_cents=1, max_cents=10_000_000):
 LOCAL_IMAGE_RE = re.compile(r"^/static/products/[a-z0-9][a-z0-9-]{0,80}\.(jpg|jpeg|png|webp)$")
 
 
-def image_url(value, field, max_len=500):
-    """A product image: one of our own files under /static/products/, or an https:// URL."""
+def image_url(value, field):
+    """A product image: one of our own files under /static/products/ (or none).
+
+    v2: remote https:// images are no longer accepted, so the CSP can use img-src 'self'
+    (ZAP 10055 "CSP: Wildcard Directive")."""
     value = (value or "").strip()
-    if value.startswith("/"):
-        if not LOCAL_IMAGE_RE.match(value):
-            raise ValidationError(field, f"{field} must be /static/products/<name>.jpg or an https:// URL.")
-        return value
-    return https_url(value, field, max_len)
+    if not value:
+        return ""
+    if not LOCAL_IMAGE_RE.match(value):
+        raise ValidationError(field, f"{field} must be a file under /static/products/, e.g. /static/products/name.jpg.")
+    return value
 
 
 def https_url(value, field, max_len=500):
