@@ -3,15 +3,15 @@
 {% block content %}
 <h1>{{ 'Edit product' if p else 'New product' }}</h1>
 {% include "admin/_nav.html" %}
-<form method="post" class="panel narrow">
+<form method="post" class="panel narrow"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Name<input name="name" value="{{ p.name if p else '' }}" required></label>
-  <label>Description <small class="muted">(HTML allowed)</small><textarea name="description" rows="5">{{ p.description if p else '' }}</textarea></label>
+  <label>Description <small class="muted">(plain text)</small><textarea name="description" rows="5" maxlength="2000">{{ p.description if p else '' }}</textarea></label>
   <div class="row3">
     <label>Price (€)<input name="price" value="{{ '%.2f'|format(p.price_cents / 100) if p else '' }}" required></label>
     <label>Stock<input type="number" name="stock" value="{{ p.stock if p else 0 }}"></label>
     <label>Category<select name="category">{% for c in categories %}<option {% if p and p.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
   </div>
-  <label>Image URL<input name="image_url" value="{{ p.image_url if p and p.image_url else '' }}" placeholder="https://…"></label>
+  <label>Image URL<input name="image_url" value="{{ p.image_url if p and p.image_url else '' }}" placeholder="/static/products/name.jpg or https://…" maxlength="500"></label>
   <label class="check"><input type="checkbox" name="active" value="1" {% if not p or p.active %}checked{% endif %}> Visible in shop</label>
   <button class="btn">Save product</button>
   <a href="{{ url_for('admin_products') }}">Cancel</a>

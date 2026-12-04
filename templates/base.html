@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Pinecrest Supply Co.{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -19,7 +20,7 @@
         {% if user.role in ('staff', 'admin') %}<a href="{{ url_for('admin_dashboard') }}">Back office</a>{% endif %}
         <a href="{{ url_for('orders') }}">Orders</a>
         <a href="{{ url_for('account') }}">{{ user.name.split(' ')[0] }}</a>
-        <a href="{{ url_for('logout') }}">Log out</a>
+        <form method="post" action="{{ url_for('logout') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-link">Log out</button></form>
       {% else %}
         <a href="{{ url_for('login') }}">Log in</a>
         <a href="{{ url_for('register') }}">Register</a>

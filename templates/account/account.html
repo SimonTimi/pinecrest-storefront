@@ -6,7 +6,7 @@
 <div class="two-col">
   <section class="panel">
     <h2>Profile</h2>
-    <form method="post" action="{{ url_for('update_profile') }}">
+    <form method="post" action="{{ url_for('update_profile') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Full name<input name="name" value="{{ user.name }}"></label>
       <label>Email<input type="email" name="email" value="{{ user.email }}"></label>
       <label>Phone<input name="phone" value="{{ user.phone or '' }}"></label>
@@ -15,9 +15,9 @@
   </section>
   <section class="panel">
     <h2>Change password</h2>
-    <form method="post" action="{{ url_for('change_password') }}">
-      <label>New password<input type="password" name="new_password"></label>
-      <label>Confirm new password<input type="password" name="confirm_password"></label>
+    <form method="post" action="{{ url_for('change_password') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>New password <small class="muted">(at least 12 characters)</small><input type="password" name="new_password" minlength="12" maxlength="128" autocomplete="new-password"></label>
+      <label>Confirm new password<input type="password" name="confirm_password" maxlength="128" autocomplete="new-password"></label>
       <button class="btn">Change password</button>
     </form>
   </section>
@@ -31,7 +31,7 @@
         <div><strong>{{ a.label }}</strong><br>{{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}<br>{{ a.city }}{% if a.county %}, {{ a.county }}{% endif %} {{ a.postcode }}<br>{{ a.country }}</div>
         <div class="item-actions">
           <a href="{{ url_for('address_edit', address_id=a.id) }}">Edit</a>
-          <form method="post" action="{{ url_for('address_delete', address_id=a.id) }}" class="inline"><button class="link">Delete</button></form>
+          <form method="post" action="{{ url_for('address_delete', address_id=a.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Delete</button></form>
         </div>
       </div>
     {% else %}<p class="muted">No addresses saved.</p>{% endfor %}
@@ -41,19 +41,13 @@
     <h2>Saved cards</h2>
     {% for c in cards %}
       <div class="list-item">
-        <div><strong>{{ c.brand }}</strong> •••• {{ c.number[-4:] }}<br><span class="muted">{{ c.cardholder }} · exp {{ '%02d'|format(c.exp_month) }}/{{ c.exp_year }}</span></div>
-        <form method="post" action="{{ url_for('card_delete', card_id=c.id) }}" class="inline"><button class="link">Remove</button></form>
+        <div><strong>{{ c.brand }}</strong> •••• {{ c.last4 }}<br><span class="muted">{{ c.cardholder }} · exp {{ '%02d'|format(c.exp_month) }}/{{ c.exp_year }}</span></div>
+        <form method="post" action="{{ url_for('card_delete', card_id=c.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Remove</button></form>
       </div>
     {% else %}<p class="muted">No cards saved. You can save a card at checkout.</p>{% endfor %}
   </section>
 </div>
 
-<script>
-  (function () {
-    var el = document.getElementById('member-since');
-    fetch('/api/users/' + el.dataset.userId)
-      .then(function (r) { return r.json(); })
-      .then(function (u) { el.textContent = 'Member since ' + u.created_at.slice(0, 10) + ' · ' + u.role + ' account'; });
-  })();
-</script>
+
+<script src="{{ url_for('static', filename='account.js') }}" defer></script>
 {% endblock %}

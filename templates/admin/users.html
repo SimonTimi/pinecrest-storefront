@@ -4,14 +4,14 @@
 <h1>Users</h1>
 {% include "admin/_nav.html" %}
 <table class="table">
-  <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Orders</th><th>Joined</th><th>Role</th><th></th></tr></thead>
+  <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Orders</th><th>Joined</th><th>MFA</th><th>Role</th><th></th></tr></thead>
   <tbody>{% for u in users %}
     <tr>
-      <td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.order_count }}</td><td>{{ u.created_at[:10] }}</td>
-      <td><form method="post" action="{{ url_for('admin_user_role', user_id=u.id) }}" class="inline-form">
+      <td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.order_count }}</td><td>{{ u.created_at[:10] }}</td><td>{{ 'Enrolled' if u.mfa else '—' }}</td>
+      <td><form method="post" action="{{ url_for('admin_user_role', user_id=u.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <select name="role">{% for r in roles %}<option {% if r == u.role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
         <button class="btn btn-small btn-ghost">Set</button></form></td>
-      <td>{% if u.id != user.id %}<form method="post" action="{{ url_for('admin_user_delete', user_id=u.id) }}" class="inline" onsubmit="return confirm('Delete this user and their data?')"><button class="link danger">Delete</button></form>{% endif %}</td>
+      <td>{% if u.id != user.id %}<form method="post" action="{{ url_for('admin_user_delete', user_id=u.id) }}" class="inline" data-confirm="Delete this user and their data?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link danger">Delete</button></form>{% endif %}</td>
     </tr>
   {% endfor %}</tbody>
 </table>

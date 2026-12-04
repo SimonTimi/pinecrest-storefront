@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Security log · Back office{% endblock %}
+{% block content %}
+<h1>Security log</h1>
+{% include "admin/_nav.html" %}
+{% if ok %}
+  <div class="flash flash-success">Integrity check passed: all {{ count }} entries are intact.</div>
+{% else %}
+  <div class="flash flash-error"><strong>Tampering detected</strong> after {{ count }} valid entries: {{ problem }}</div>
+{% endif %}
+<p class="muted">Most recent 200 events, newest first. Times are UTC.</p>
+<table class="table log-table">
+  <thead><tr><th>Time (UTC)</th><th>Event</th><th>Outcome</th><th>User</th><th>IP</th><th>Endpoint</th><th>Details</th><th>Request ID</th></tr></thead>
+  <tbody>{% for e in entries %}
+    <tr class="{{ 'warn' if e.outcome in ('failure','denied','rejected','throttled','blocked','unhandled_exception','integrity_failure','refused','error_denied') }}">
+      <td>{{ (e.ts or '')[:19]|replace('T', ' ') }}</td><td>{{ e.event }}</td><td>{{ e.outcome }}</td>
+      <td>{{ e.user_id if e.user_id is not none else '—' }}</td><td>{{ e.ip or '—' }}</td><td><code>{{ e.endpoint or '' }}</code></td>
+      <td><code>{{ e.details|tojson if e.details else '' }}</code></td><td><code>{{ (e.request_id or '')[:8] }}</code></td>
+    </tr>
+  {% endfor %}</tbody>
+</table>
+{% endblock %}
