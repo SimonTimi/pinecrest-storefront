@@ -195,14 +195,20 @@ def before_request():
             abort(403)
 
 
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https:; "
+# v2 (ZAP 10055 "CSP: Wildcard Directive"): img-src no longer allows any https: host, since product
+# images are now local files only. v2 (ZAP 10055 "CSP: Notices"): report-to added for current
+# browsers; report-uri kept as the fallback for browsers without the Reporting API.
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; "
        "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
-       "form-action 'self'; frame-ancestors 'none'; report-uri /csp-report")
+       "form-action 'self'; frame-ancestors 'none'; report-uri /csp-report; report-to csp-endpoint")
+REPORTING_ENDPOINTS = 'csp-endpoint="/csp-report"'
+MAX_CSP_REPORTS = 10  # per request, so one POST can't flood the security log
 
 
 @app.after_request
 def security_headers(resp):
     resp.headers["Content-Security-Policy"] = CSP
+    resp.headers["Reporting-Endpoints"] = REPORTING_ENDPOINTS
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     resp.headers["X-Frame-Options"] = "DENY"
@@ -220,11 +226,21 @@ def security_headers(resp):
 def csp_report():
     """Browsers post CSP violations here (US-08 AC-3)."""
     data = request.get_json(force=True, silent=True) or {}
-    report = data.get("csp-report", data) if isinstance(data, dict) else {}
-    if isinstance(report, dict):
-        security_event("csp_violation", "blocked",
-                       directive=report.get("violated-directive") or report.get("effective-directive"),
-                       blocked=report.get("blocked-uri"), page=report.get("document-uri"))
+    if isinstance(data, list):
+        # report-to (Reporting API): a list of {"type": "csp-violation", "body": {...}} with camelCase keys
+        reports = [r.get("body") for r in data[:MAX_CSP_REPORTS]
+                   if isinstance(r, dict) and r.get("type") == "csp-violation"]
+    elif isinstance(data, dict):
+        reports = [data.get("csp-report", data)]  # report-uri: {"csp-report": {...}} with hyphenated keys
+    else:
+        reports = []
+    for report in reports:
+        if isinstance(report, dict):
+            security_event("csp_violation", "blocked",
+                           directive=report.get("violated-directive") or report.get("effective-directive")
+                           or report.get("effectiveDirective"),
+                           blocked=report.get("blocked-uri") or report.get("blockedURL"),
+                           page=report.get("document-uri") or report.get("documentURL"))
     return "", 204
 
 
