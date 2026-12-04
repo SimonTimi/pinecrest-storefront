@@ -1090,8 +1090,9 @@ GENERIC_MESSAGES = {
 def _error_page(code, message=None):
     try:
         get_db().rollback()
-    except Exception:
-        pass
+    except sqlite3.Error:
+        # SAST B110: record the failure instead of swallowing it; the error page must still render.
+        error_log.exception("ref=%s rollback failed", getattr(g, "request_id", "-"))
     try:
         body = render_template("error.html", code=code, message=message or GENERIC_MESSAGES.get(code, GENERIC_MESSAGES[500]),
                                reference=getattr(g, "request_id", None))
@@ -1122,7 +1123,8 @@ def handle_unexpected_error(e):
     try:
         security_event("error", "unhandled_exception", error_type=type(e).__name__)
     except Exception:
-        pass
+        # SAST B110: the security log itself failed, so record that in the separate error log.
+        error_log.exception("ref=%s security log write failed", ref)
     return _error_page(500)
 
 
