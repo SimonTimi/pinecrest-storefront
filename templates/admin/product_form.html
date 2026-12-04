@@ -11,7 +11,7 @@
     <label>Stock<input type="number" name="stock" value="{{ p.stock if p else 0 }}"></label>
     <label>Category<select name="category">{% for c in categories %}<option {% if p and p.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
   </div>
-  <label>Image URL<input name="image_url" value="{{ p.image_url if p and p.image_url else '' }}" placeholder="/static/products/name.jpg or https://…" maxlength="500"></label>
+  <label>Image URL<input name="image_url" value="{{ p.image_url if p and p.image_url else '' }}" placeholder="/static/products/name.jpg" maxlength="500"></label>
   <label class="check"><input type="checkbox" name="active" value="1" {% if not p or p.active %}checked{% endif %}> Visible in shop</label>
   <button class="btn">Save product</button>
   <a href="{{ url_for('admin_products') }}">Cancel</a>

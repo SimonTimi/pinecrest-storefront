@@ -510,6 +510,25 @@ def test_us08_ac3_no_inline_script_in_templates():
             assert "<script>" not in text and not re.search(r"\son[a-z]+=", text), name
 
 
+def test_csp_images_self_only_and_report_to(client):
+    """v2 (ZAP 10055): no wildcard image sources; reports go to both report-uri and report-to."""
+    h = client.get("/").headers
+    directives = dict(d.strip().split(" ", 1) for d in h["Content-Security-Policy"].split(";"))
+    assert directives["img-src"] == "'self'"
+    assert directives["report-uri"] == "/csp-report" and directives["report-to"] == "csp-endpoint"
+    assert h["Reporting-Endpoints"] == 'csp-endpoint="/csp-report"'
+
+
+def test_csp_report_to_format_logged(client, app_mod):
+    body = [{"type": "csp-violation", "body": {"effectiveDirective": "img-src",
+             "blockedURL": "https://evil.example/x.png", "documentURL": "https://localhost/"}}]
+    r = client.post("/csp-report", data=json.dumps(body), content_type="application/reports+json")
+    assert r.status_code == 204
+    hits = [e for e in log_entries(app_mod) if e["event"] == "csp_violation"]
+    assert hits and hits[-1]["details"]["directive"] == "img-src"
+    assert hits[-1]["details"]["blocked"] == "https://evil.example/x.png"
+
+
 def test_us08_ac3_csp_reports_logged(client, app_mod):
     client.post("/csp-report", json={"csp-report": {"violated-directive": "script-src",
                                                      "blocked-uri": "inline", "document-uri": "https://localhost/"}})
@@ -543,8 +562,8 @@ def test_core_customer_journey(client, app_mod):
 def test_product_image_paths_validated():
     from security import validation as v
     assert v.image_url("/static/products/oak-chopping-board.jpg", "Image URL")
-    assert v.image_url("https://cdn.example.com/a.jpg", "Image URL")
-    for bad in ("/static/products/../../app.py", "/static/products/x.svg", "javascript:alert(1)",
+    assert v.image_url("", "Image URL") == ""
+    for bad in ("https://cdn.example.com/a.jpg", "/static/products/../../app.py", "/static/products/x.svg", "javascript:alert(1)",
                 "http://example.com/a.jpg", "//evil.example/a.jpg", "/static/products/a b.jpg"):
         with pytest.raises(v.ValidationError):
             v.image_url(bad, "Image URL")
