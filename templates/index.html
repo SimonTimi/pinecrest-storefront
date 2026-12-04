@@ -2,16 +2,16 @@
 {% from "_macros.html" import thumb %}
 {% block content %}
 <div class="list-head">
-  <h1>{% if q %}Results for <em>{{ q }}</em>{% else %}All products{% endif %}{% if category %} <span class="muted">in {{ category }}</span>{% endif %}</h1>
+  <h1>{{ heading }}{% if category %} <span class="muted">in {{ category }}</span>{% endif %}</h1>
   <form method="get" class="sort">
     {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
     {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
     <label>Sort by
-      <select name="sort" data-autosubmit>
+      <select name="sort" onchange="this.form.submit()">
         <option value="name" {% if sort == 'name' %}selected{% endif %}>Name</option>
-        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
-        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
-        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+        <option value="price_cents" {% if sort == 'price_cents' %}selected{% endif %}>Price: low to high</option>
+        <option value="price_cents DESC" {% if sort == 'price_cents DESC' %}selected{% endif %}>Price: high to low</option>
+        <option value="created_at DESC" {% if sort == 'created_at DESC' %}selected{% endif %}>Newest</option>
       </select>
     </label>
   </form>
@@ -29,9 +29,8 @@
         <strong>{{ p.price_cents|money }}</strong>
         {% if p.stock < 5 %}<span class="low">Only {{ p.stock }} left</span>{% endif %}
       </div>
-      <form method="post" action="{{ url_for('cart_add') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <form method="post" action="{{ url_for('cart_add') }}">
         <input type="hidden" name="product_id" value="{{ p.id }}">
-        <input type="hidden" name="next" value="{{ request.full_path }}">
         <button class="btn btn-small">Add to cart</button>
       </form>
     </div>

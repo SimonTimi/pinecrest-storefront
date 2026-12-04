@@ -24,7 +24,7 @@
       <dt>Payment ref</dt><dd><code>{{ order.payment_ref }}</code></dd>
     </dl>
     {% if order.status == 'paid' and user.id == order.user_id %}
-    <form method="post" action="{{ url_for('cancel_order', order_id=order.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <form method="post" action="{{ url_for('cancel_order', order_id=order.id) }}">
       <button class="btn btn-danger">Cancel order</button>
     </form>
     {% endif %}

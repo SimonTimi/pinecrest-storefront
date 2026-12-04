@@ -1,6 +1,6 @@
 {% macro thumb(p, size='') %}
   {% if p.image_url %}
-    <img class="thumb {{ size }}" src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">
+    <img class="thumb {{ size }}" src="{{ p.image_url }}" alt="{{ p.name }}">
   {% else %}
     <div class="thumb placeholder cat-{{ p.category|lower }} {{ size }}"><span>{{ p.name[:1] }}</span></div>
   {% endif %}

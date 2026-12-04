@@ -1,5 +1,3 @@
-DROP TABLE IF EXISTS login_attempts;
-DROP TABLE IF EXISTS sessions;
 DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS cards;
@@ -15,10 +13,7 @@ CREATE TABLE users (
     password_hash TEXT NOT NULL,
     name          TEXT NOT NULL,
     phone         TEXT,
-    role          TEXT NOT NULL DEFAULT 'customer'
-                  CHECK (role IN ('customer', 'staff', 'admin')),
-    mfa_secret    TEXT,                               -- TOTP secret (staff/admin), NULL until enrolled
-    mfa_last_step INTEGER NOT NULL DEFAULT 0,         -- last accepted TOTP time-step (blocks code reuse)
+    role          TEXT NOT NULL DEFAULT 'customer',   -- customer | staff | admin
     created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -66,10 +61,10 @@ CREATE TABLE cards (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     cardholder TEXT NOT NULL,
-    number_enc TEXT NOT NULL,      -- AES-256-GCM ciphertext (security/card_crypto.py); CVV is never stored
-    last4      TEXT NOT NULL,
+    number     TEXT NOT NULL,
     exp_month  INTEGER NOT NULL,
     exp_year   INTEGER NOT NULL,
+    cvv        TEXT NOT NULL,
     brand      TEXT
 );
 
@@ -78,8 +73,7 @@ CREATE TABLE orders (
     user_id          INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     shipping_address TEXT NOT NULL,
     total_cents      INTEGER NOT NULL,
-    status           TEXT NOT NULL DEFAULT 'paid'
-                     CHECK (status IN ('paid', 'shipped', 'delivered', 'cancelled')),
+    status           TEXT NOT NULL DEFAULT 'paid',  -- paid | shipped | delivered | cancelled
     payment_ref      TEXT,
     card_last4       TEXT,
     created_at       TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -93,22 +87,3 @@ CREATE TABLE order_items (
     unit_price_cents INTEGER NOT NULL,
     quantity         INTEGER NOT NULL
 );
-
--- Server-side sessions (US-06): the cookie holds only the random ID.
-CREATE TABLE sessions (
-    id         TEXT PRIMARY KEY,
-    user_id    INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    data       TEXT NOT NULL,
-    created_at TEXT NOT NULL,
-    last_seen  TEXT NOT NULL
-);
-
--- Login throttling (US-05 AC-3): one row per failed password or MFA attempt.
-CREATE TABLE login_attempts (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    account    TEXT NOT NULL,      -- normalised email, whether or not it is registered
-    ip         TEXT NOT NULL,
-    created_at TEXT NOT NULL
-);
-CREATE INDEX idx_login_attempts_account ON login_attempts(account, created_at);
-CREATE INDEX idx_login_attempts_ip ON login_attempts(ip, created_at);

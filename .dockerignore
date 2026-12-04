@@ -1,8 +1,0 @@
-.env
-data/
-.git/
-.venv/
-__pycache__/
-*.log
-*.db
-tests/

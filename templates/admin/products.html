@@ -11,7 +11,7 @@
       <td class="right">{{ p.price_cents|money }}</td><td class="right {% if p.stock < 5 %}low{% endif %}">{{ p.stock }}</td>
       <td>{{ 'Yes' if p.active else 'No' }}</td>
       <td class="item-actions"><a href="{{ url_for('admin_product_edit', product_id=p.id) }}">Edit</a>
-        <form method="post" action="{{ url_for('admin_product_delete', product_id=p.id) }}" class="inline" data-confirm="Delete this product?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Delete</button></form></td>
+        <form method="post" action="{{ url_for('admin_product_delete', product_id=p.id) }}" class="inline" onsubmit="return confirm('Delete this product?')"><button class="link">Delete</button></form></td>
     </tr>
   {% endfor %}</tbody>
 </table>

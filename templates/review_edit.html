@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Edit review</h1>
-<form method="post" class="panel narrow"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<form method="post" class="panel narrow">
   <label>Rating
     <select name="rating">{% for i in range(5, 0, -1) %}<option value="{{ i }}" {% if i == r.rating %}selected{% endif %}>{{ i }} star{{ 's' if i > 1 }}</option>{% endfor %}</select>
   </label>
-  <label>Your review<textarea name="body" rows="5" maxlength="2000">{{ r.body }}</textarea></label>
+  <label>Your review<textarea name="body" rows="5">{{ r.body }}</textarea></label>
   <button class="btn">Save</button>
   <a href="{{ url_for('product', product_id=r.product_id) }}">Cancel</a>
 </form>

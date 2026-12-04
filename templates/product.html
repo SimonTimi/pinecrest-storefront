@@ -9,13 +9,12 @@
     <h1>{{ p.name }}</h1>
     {% if avg %}<p>{{ stars(avg|round|int) }} <span class="muted">{{ '%.1f'|format(avg) }} from {{ reviews|length }} review{{ 's' if reviews|length != 1 }}</span></p>{% endif %}
     <p class="big-price">{{ p.price_cents|money }}</p>
-    <div class="description">{{ p.description }}</div>
+    <div class="description">{{ p.description|safe }}</div>
     <p class="muted">{% if p.stock > 0 %}{{ p.stock }} in stock{% else %}Out of stock{% endif %}</p>
     {% if p.stock > 0 and p.active %}
-    <form method="post" action="{{ url_for('cart_add') }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <form method="post" action="{{ url_for('cart_add') }}" class="inline-form">
       <input type="hidden" name="product_id" value="{{ p.id }}">
-      <input type="number" name="quantity" value="1" min="1" max="99" class="qty">
-      <input type="hidden" name="next" value="{{ request.path }}">
+      <input type="number" name="quantity" value="1" class="qty">
       <button class="btn">Add to cart</button>
     </form>
     {% endif %}
@@ -29,23 +28,23 @@
       <div class="review-head">{{ stars(r.rating) }} <strong>{{ r.author }}</strong> <span class="muted">{{ r.created_at[:10] }}</span>
         {% if user and user.id == r.user_id %}
           <a href="{{ url_for('edit_review', review_id=r.id) }}">Edit</a>
-          <form method="post" action="{{ url_for('delete_review', review_id=r.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Delete</button></form>
+          <form method="post" action="{{ url_for('delete_review', review_id=r.id) }}" class="inline"><button class="link">Delete</button></form>
         {% endif %}
       </div>
-      <div class="review-body">{{ r.body }}</div>
+      <div class="review-body">{{ r.body|safe }}</div>
     </div>
   {% else %}
     <p class="muted">No reviews yet.</p>
   {% endfor %}
 
   {% if user %}
-  <form method="post" action="{{ url_for('add_review', product_id=p.id) }}" class="panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <form method="post" action="{{ url_for('add_review', product_id=p.id) }}" class="panel">
     <h3>Write a review</h3>
     <label>Rating
       <select name="rating">{% for i in range(5, 0, -1) %}<option value="{{ i }}">{{ i }} star{{ 's' if i > 1 }}</option>{% endfor %}</select>
     </label>
-    <label>Your review <small class="muted">(plain text, up to 2000 characters)</small>
-      <textarea name="body" rows="4" maxlength="2000" required></textarea>
+    <label>Your review <small class="muted">(basic HTML like &lt;b&gt; and &lt;i&gt; allowed)</small>
+      <textarea name="body" rows="4" required></textarea>
     </label>
     <button class="btn">Post review</button>
   </form>

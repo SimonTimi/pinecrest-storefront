@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>{{ 'Edit address' if a else 'New address' }}</h1>
-<form method="post" class="panel narrow"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<form method="post" class="panel narrow">
   <label>Label (e.g. Home, Work)<input name="label" value="{{ a.label if a else '' }}" required></label>
   <label>Address line 1<input name="line1" value="{{ a.line1 if a else '' }}" required></label>
   <label>Address line 2<input name="line2" value="{{ a.line2 if a else '' }}"></label>

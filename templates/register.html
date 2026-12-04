@@ -3,10 +3,10 @@
 {% block content %}
 <div class="auth">
   <h1>Create an account</h1>
-  <form method="post" class="panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <form method="post" class="panel">
     <label>Full name<input name="name" value="{{ request.form.get('name', '') }}" required></label>
     <label>Email<input type="email" name="email" value="{{ request.form.get('email', '') }}" required></label>
-    <label>Password <small class="muted">(at least 12 characters; long passphrases welcome)</small><input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+    <label>Password<input type="password" name="password" required></label>
     <button class="btn btn-block">Register</button>
   </form>
   <p class="muted">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>

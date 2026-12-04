@@ -2,5 +2,5 @@
   <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
   <a href="{{ url_for('admin_products') }}">Products</a>
   <a href="{{ url_for('admin_orders') }}">Orders</a>
-  {% if user.role == 'admin' %}<a href="{{ url_for('admin_users') }}">Users</a><a href="{{ url_for('admin_logs') }}">Security log</a>{% endif %}
+  {% if user.role == 'admin' %}<a href="{{ url_for('admin_users') }}">Users</a>{% endif %}
 </nav>

@@ -15,13 +15,13 @@
       <td><a href="{{ url_for('product', product_id=l.product_id) }}">{{ l.name }}</a></td>
       <td>{{ l.price_cents|money }}</td>
       <td>
-        <form method="post" action="{{ url_for('cart_update', item_id=l.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="number" name="quantity" value="{{ l.quantity }}" min="0" max="99" class="qty">
+        <form method="post" action="{{ url_for('cart_update', item_id=l.id) }}" class="inline-form">
+          <input type="number" name="quantity" value="{{ l.quantity }}" class="qty">
           <button class="btn btn-small btn-ghost">Update</button>
         </form>
       </td>
       <td class="right">{{ l.line_cents|money }}</td>
-      <td><form method="post" action="{{ url_for('cart_remove', item_id=l.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Remove</button></form></td>
+      <td><form method="post" action="{{ url_for('cart_remove', item_id=l.id) }}"><button class="link">Remove</button></form></td>
     </tr>
   {% endfor %}
   </tbody>

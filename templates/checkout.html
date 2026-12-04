@@ -2,7 +2,7 @@
 {% block title %}Checkout · Pinecrest{% endblock %}
 {% block content %}
 <h1>Checkout</h1>
-<form method="post" class="checkout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<form method="post" class="checkout">
   <div>
     <section class="panel">
       <h2>1. Shipping address</h2>
@@ -19,10 +19,8 @@
       <h2>2. Payment</h2>
       {% for c in cards %}
         <label class="radio"><input type="radio" name="card_id" value="{{ c.id }}" {% if loop.first %}checked{% endif %}>
-          <span>{{ c.brand }} •••• {{ c.last4 }} · exp {{ '%02d'|format(c.exp_month) }}/{{ c.exp_year }}</span></label>
+          <span>{{ c.brand }} ending {{ c.number[-4:] }} · exp {{ '%02d'|format(c.exp_month) }}/{{ c.exp_year }}</span></label>
       {% endfor %}
-      {% if cards %}<label class="saved-cvv">Security code (CVV) for saved card<input name="saved_cvv" inputmode="numeric" maxlength="4" autocomplete="cc-csc" placeholder="123"></label>
-      <p class="hint">For your security we never store your CVV, so please re-enter it each time.</p>{% endif %}
       <label class="radio"><input type="radio" name="card_id" value="new" {% if not cards %}checked{% endif %}> <span>Use a new card</span></label>
       <div class="card-fields">
         <label>Name on card<input name="cardholder" value="{{ user.name }}"></label>
@@ -30,9 +28,9 @@
         <div class="row3">
           <label>Exp. month<input name="exp_month" placeholder="MM"></label>
           <label>Exp. year<input name="exp_year" placeholder="YYYY"></label>
-          <label>CVV<input name="cvv" inputmode="numeric" maxlength="4" autocomplete="cc-csc" placeholder="123"></label>
+          <label>CVV<input name="cvv" placeholder="123"></label>
         </div>
-        <label class="check"><input type="checkbox" name="save_card" value="1"> Save this card for next time (encrypted; the CVV is never saved)</label>
+        <label class="check"><input type="checkbox" name="save_card" value="1"> Save this card for next time</label>
       </div>
       <p class="hint">SandboxPay test mode: use 4242 4242 4242 4242 (approve) or 4000 0000 0000 0002 (decline) with any future expiry.</p>
     </section>
