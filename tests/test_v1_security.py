@@ -502,8 +502,7 @@ def test_us08_ac4_refuses_to_start_with_weak_secret(secret, tmp_path):
                DATABASE=str(tmp_path / "x.db"))
     r = subprocess.run([sys.executable, "-c", "import app"], cwd=ROOT, env=env, capture_output=True, text=True)
     assert r.returncode == 1 and "Refusing to start" in r.stderr
-    assert "refused" in (tmp_path / "s.log").read_text()
-
+    assert "refused" in (tmp_path / "s.log.startup-refused").read_text()
 
 # ============================================================ core functionality still works
 def test_core_customer_journey(client, app_mod):

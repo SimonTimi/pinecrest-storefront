@@ -66,7 +66,7 @@ SORTS = {  # US-07 AC-2: user picks a key; only these fixed SQL fragments are ev
     "newest": "created_at DESC",
 }
 
-audit = AuditLog(CONFIG["SECURITY_LOG"])
+audit = AuditLog(CONFIG["SECURITY_LOG"], CONFIG["SECRET_KEY"])
 card_cipher = CardCipher(CONFIG["CARD_KEY"])
 
 # Full error details (with stack traces) go to a server-side file only (Mark - errors AC-1).
