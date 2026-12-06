@@ -649,9 +649,13 @@ def cart_add():
     uid = current_user()["id"]
     product_id = v.integer(request.form.get("product_id"), "Product", 1, 10**9)
     qty = v.integer(request.form.get("quantity", "1"), "Quantity", 1, MAX_QTY)
-    active_product_or_404(product_id)
+    product = active_product_or_404(product_id)
     existing = query("SELECT * FROM cart_items WHERE user_id = ? AND product_id = ?",
                      (uid, product_id), one=True)
+    # v2 (T-07-1l): the cart total for a product may not exceed the stock left
+    in_cart = existing["quantity"] if existing else 0
+    if in_cart + qty > product["stock"]:
+        raise v.ValidationError("Quantity", f"Only {product['stock']} left in stock.")
     if existing:
         v.integer(str(existing["quantity"] + qty), "Quantity", 1, MAX_QTY)
         execute("UPDATE cart_items SET quantity = quantity + ? WHERE id = ? AND user_id = ?",
@@ -666,9 +670,13 @@ def cart_add():
 @app.route("/cart/<int:item_id>/update", methods=["POST"])
 @login_required
 def cart_update(item_id):
-    owned_or_404("cart_items", item_id)
+    item = owned_or_404("cart_items", item_id)
     qty = v.integer(request.form.get("quantity"), "Quantity", 0, MAX_QTY)
     uid = current_user()["id"]
+    # v2 (T-07-1l): a new cart quantity may not exceed the stock left
+    stock = query("SELECT stock FROM products WHERE id = ?", (item["product_id"],), one=True)["stock"]
+    if qty > stock:
+        raise v.ValidationError("Quantity", f"Only {stock} left in stock.")
     if qty == 0:
         execute("DELETE FROM cart_items WHERE id = ? AND user_id = ?", (item_id, uid))
     else:
@@ -705,6 +713,10 @@ def checkout():
     cards = query("SELECT id, brand, last4, exp_month, exp_year FROM cards WHERE user_id = ?", (user["id"],))
 
     if request.method == "POST":
+        # v2 (T-07-1l): check stock before any payment is taken
+        for l in lines:
+            if l["quantity"] > l["stock"]:
+                raise v.ValidationError("Quantity", f"Only {l['stock']} of {l['name']} left in stock.")
         # US-02 AC-2: address and saved card must belong to this user, before any payment
         address_id = v.integer(request.form.get("address_id"), "Shipping address", 1, 10**9)
         address = owned_or_404("addresses", address_id)
@@ -753,7 +765,11 @@ def checkout():
                 db.execute("""INSERT INTO order_items (order_id, product_id, name, unit_price_cents, quantity)
                               VALUES (?, ?, ?, ?, ?)""",
                            (order_id, l["product_id"], l["name"], l["price_cents"], l["quantity"]))
-                db.execute("UPDATE products SET stock = stock - ? WHERE id = ?", (l["quantity"], l["product_id"]))
+                # v2 (T-07-1l): only reduce stock if enough is left; otherwise cancel the whole order
+                cur_stock = db.execute("UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?",
+                                       (l["quantity"], l["product_id"], l["quantity"]))
+                if cur_stock.rowcount == 0:
+                    raise v.ValidationError("Quantity", f"{l['name']} no longer has enough stock.")
             db.execute("DELETE FROM cart_items WHERE user_id = ?", (user["id"],))
             db.commit()
         except Exception:

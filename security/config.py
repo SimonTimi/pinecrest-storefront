@@ -28,6 +28,8 @@ def _require_secret_key():
         raise ConfigError("PINECREST_SECRET_KEY is missing or set to a default value")
     if len(value) < 32:
         raise ConfigError("PINECREST_SECRET_KEY must be at least 32 characters")
+    if len(set(value)) < 16:  # v2 (T-08-4f): reject long but non-random keys, as for the card key
+        raise ConfigError("PINECREST_SECRET_KEY looks like a placeholder, not a random key")
     return value
 
 
